@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عجلة الحظ | Zodiac</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d17;--card:#151a2e;--gold:#f5c04a;--gold2:#ff8a3d;--tx:#f2f4fb;--mut:#9aa3c0;--ok:#25d366}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:Cairo,Tahoma,sans-serif;background:radial-gradient(circle at 50% -10%,#2a2f66 0%,var(--bg) 60%);color:var(--tx);padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:28px 0 40px}
+.screen{display:none;animation:in .6s ease}.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.brand{color:var(--gold);font-weight:800;letter-spacing:1px;text-align:center;font-size:14px}
+h1{font-size:32px;line-height:1.4;text-align:center;font-weight:900;margin:14px 0}
+h1 span{background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.lead{color:var(--mut);text-align:center;line-height:1.9;font-size:16px}
+.path{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px 0;font-weight:800}
+.path b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--gold)}
+.path i{flex:0 0 90px;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));position:relative}
+.card{background:var(--card);border:1px solid #262d4d;border-radius:20px;padding:20px;margin-top:18px}
+label{display:block;font-size:14px;margin:14px 0 6px;color:var(--mut)}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #2c3560;background:#0e1224;color:var(--tx);font:inherit;font-size:16px}
+input:focus,select:focus{outline:2px solid var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{flex:1 1 40%;padding:11px;border-radius:12px;border:1px solid #2c3560;background:#0e1224;color:var(--tx);font:inherit;cursor:pointer}
+.chips button.sel{border-color:var(--gold);background:#2a2410;color:var(--gold)}
+.btn{display:block;width:100%;margin-top:20px;padding:15px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:18px;cursor:pointer;color:#1a1200;background:linear-gradient(90deg,var(--gold),var(--gold2));text-align:center;text-decoration:none}
+.btn.wa{background:var(--ok);color:#06210f}
+.btn:disabled{opacity:.5}
+.err{color:#ff7b7b;font-size:13px;margin-top:8px;min-height:16px}
+.wheelbox{position:relative;width:min(88vw,380px);aspect-ratio:1;margin:20px auto}
+#wheel{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 8px #2a2f66,0 0 40px 6px rgba(245,192,74,.35);transition:transform 6s cubic-bezier(.12,.7,.1,1)}
+.ptr{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:34px solid var(--gold);z-index:2;filter:drop-shadow(0 2px 4px #000)}
+.hub{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;background:var(--gold);color:#1a1200;display:grid;place-items:center;font-weight:900;z-index:2;border:4px solid #fff3}
+.res{text-align:center}
+.res h2{font-size:28px;margin:6px 0}
+.code{font-family:monospace;font-size:26px;letter-spacing:3px;background:#0e1224;border:2px dashed var(--gold);color:var(--gold);padding:12px;border-radius:12px;margin:14px 0;direction:ltr}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+.small{font-size:13px;color:var(--mut);margin-top:10px;line-height:1.8}
+.win .wheelbox{animation:pulse 1s ease 3}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.em{position:fixed;bottom:-60px;font-size:34px;z-index:8;pointer-events:none;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-120vh) rotate(25deg)}}
+.pop{animation:pop .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.win .code{animation:glow 1s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 26px var(--gold);transform:scale(1.04)}}
+.win #wheel{box-shadow:0 0 0 8px var(--gold),0 0 70px 14px rgba(245,192,74,.7)}
+.shake{animation:shake .6s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+
+<section class="screen on" id="s1">
+  <div class="brand">Zodiac</div>
+  <h1>أهلاً بيك.. <span>انت في المكان الصح</span> 🚀</h1>
+  <p class="lead">شغلك يستاهل يتنظم ويكبر. النهارده هتاخد أول خطوة تنقل بيزنسك من <b>النقطة A</b> لـ <b>النقطة B</b> بسيستم متفصّل على مقاسك.</p>
+  <div class="path"><b>A</b><i></i><b>B</b></div>
+  <p class="lead">جاوب على كام سؤال خفيف.. وبعدها لف العجلة وممكن تكسب <b style="color:var(--gold)">سيستم Zodiac CRM مجاناً</b> أو خصم لحد 30%.</p>
+
+  <div class="card">
+    <label>اسمك</label><input id="name" placeholder="مثال: أحمد محمد" autocomplete="name">
+    <label>نوع البيزنس</label><input id="biz" placeholder="مثال: مطبعة / عيادة / محل ملابس / شركة مقاولات">
+    <label>هتشتغل على كام جهاز؟</label>
+    <select id="dev"><option value="">اختار</option><option>جهاز واحد</option><option>2 - 3 أجهزة</option><option>4 - 10 أجهزة</option><option>أكتر من 10 أجهزة</option></select>
+    <label>محتاج أنهي نوع سيستم؟</label>
+    <div class="chips" id="sys">
+      <button type="button" data-v="CRM">CRM (إدارة عملاء ومبيعات)</button>
+      <button type="button" data-v="ERP">ERP (إدارة شغل كامل: مخازن/حسابات/موظفين)</button>
+      <button type="button" data-v="CRM + ERP">الاتنين مع بعض</button>
+      <button type="button" data-v="مش عارف">مش عارف - ساعدوني أختار</button>
+    </div>
+    <label>إيه أكبر مشكلة في شغلك دلوقتي؟</label><input id="prob" placeholder="مثال: مش عارف أتابع العملاء / المخزن مش مظبوط">
+    <label>رقم تليفونك (واتساب)</label><input id="ph" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel">
+    <div class="err" id="err"></div>
+    <button class="btn" id="go">يلا لف العجلة 🎡</button>
+    <div class="deadline" id="cdn"></div>
+  </div>
+</section>
+
+<section class="screen" id="s2">
+  <div class="brand">Zodiac</div>
+  <h1>لف العجلة يا <span id="nm"></span> 🎰</h1>
+  <div id="bar" class="bar"></div>
+  <div class="wheelbox"><div class="ptr"></div><canvas id="wheel" width="760" height="760"></canvas><div class="hub">DM</div></div>
+  <button class="btn" id="spin">لف دلوقتي!</button>
+  <p class="small" style="text-align:center">🎁 لو كنت من <b style="color:var(--gold)">أصحاب النصيب</b> النهارده هتكسب <b>سيستم Zodiac CRM مجاني</b> متفصّل على شغلك. الجائزة دايماً CRM عشان نبدأ من الأساس الصح ونكبّر معاك بعد كده.</p>
+  <div class="res" id="res" style="display:none"></div>
+</section>
+
+</div>
+<div class="wrap" style="padding-top:0">
+<style>.bar{margin:16px 0 0;padding:10px 14px;border-radius:14px;text-align:center;font-weight:800;color:#1a1200;background:linear-gradient(90deg,var(--gold),var(--gold2));animation:pulse2 1.6s infinite alternate}.bar.out{background:#3a3f5c;color:var(--tx);animation:none}@keyframes pulse2{to{box-shadow:0 0 18px rgba(255,138,61,.7)}}.deadline{margin-top:14px;text-align:center;font-weight:800;color:var(--gold);font-size:15px}.why h2{text-align:center;font-size:26px;font-weight:900;margin-bottom:6px}.why h2 span{color:var(--gold)}.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.fg div{background:var(--card);border:1px solid #262d4d;border-radius:16px;padding:14px;font-size:14px;line-height:1.7;color:var(--mut)}.fg b{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}@media(max-width:380px){.fg{grid-template-columns:1fr}}</style>
+<section class="why">
+<h2>ليه <span>Zodiac</span>؟</h2>
+<p class="lead">مش قالب جاهز تتعلم تشتغل عليه.. ده سيستم بنكتبه بالكود على مقاس شغلك من الأول.</p>
+<div class="fg">
+<div><b>🎯 متفصّل على بيزنسك</b>بنبنيه حسب طريقة شغلك مش العكس.</div>
+<div><b>👥 عملاء ومبيعات في مكان واحد</b>بيانات كل عميل ومتابعاته ومراحل الصفقة.</div>
+<div><b>📊 تقارير واضحة</b>تشوف شغلك ماشي إزاي من غير إكسيل ولا لخبطة.</div>
+<div><b>💻 أكتر من جهاز</b>تشتغل أنت وفريقك على نفس النظام.</div>
+<div><b>🇪🇬 واجهة عربي سهلة</b>مفيهاش تعقيد، أي حد من فريقك يفهمها.</div>
+<div><b>🤝 دعم وتطوير مستمر</b>نبدأ بـ CRM ونكبّر معاك لما شغلك يكبر.</div>
+</div>
+</section>
+</div>
+<script>
+// ====== إعدادات ======
+var WA_NUMBER = "201067380197";
+var FREE_LEFT = 3; // عدّل الرقم ده يدوي لما حد يستلم سيستم فعلاً
+var POOL = { // 50 كود: 5 + 10 + 15 + 20
+  FREE: n("FREE-DM",3), D30: n("OFF30-DM",10), D25: n("OFF25-DM",15), D20: n("OFF20-DM",22)
+};
+var WEIGHTS = [["FREE",6],["D30",19],["D25",25],["D20",30],["LUCK",20]];
+// ======================
+function n(p,c){var a=[];for(var i=1;i<=c;i++)a.push(p+(i<10?"0"+i:i));return a}
+var SL=[["FREE","🎁 سيستم مجاني","#e6a700"],["D20","خصم 20%","#2d6cdf"],["LUCK","حظ أوفر","#3a3f5c"],["D25","خصم 25%","#8e44ad"],
+        ["FREE","🎁 سيستم مجاني","#e6a700"],["D30","خصم 30%","#e0482f"],["LUCK","حظ أوفر","#3a3f5c"],["D20","خصم 20%","#1fa67a"]];
+var $=function(i){return document.getElementById(i)};
+SL.forEach(function(s){if(s[0]==="FREE"){if(left()>0)s[1]="🎁 CRM مجاني";else{s[0]="D30";s[1]="خصم 30%";s[2]="#e0482f"}}});
+var sysVal="", user={}, rot=0, spinning=false;
+
+document.querySelectorAll("#sys button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll("#sys button").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");sysVal=b.dataset.v}});
+
+function sg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+$("go").onclick=function(){
+  var name=$("name").value.trim(),prob=$("prob").value.trim(),biz=$("biz").value.trim(),dev=$("dev").value,ph=$("ph").value.replace(/[\s-]/g,"");
+  var e=$("err");if(Date.now()>END){e.textContent="العرض انتهى، كلمنا على واتساب لمعرفة العروض الجديدة";return}
+  if(!name||!biz||!dev||!sysVal||!prob){e.textContent="كمّل كل البيانات من فضلك";return}
+  if(!/^(\+?20|0)?1[0125]\d{8}$/.test(ph)){e.textContent="رقم التليفون مش مظبوط";return}
+  e.textContent="";
+  user={name:name,prob:prob,biz:biz,dev:dev,sys:sysVal,ph:ph};
+  $("nm").textContent=name.split(" ")[0];
+  $("s1").classList.remove("on");$("s2").classList.add("on");window.scrollTo(0,0);
+  var prev=sg("dm_"+ph);
+  if(prev){try{showResult(JSON.parse(prev),true)}catch(x){}}
+};
+
+function draw(){
+  var c=$("wheel"),x=c.getContext("2d"),R=380,a=2*Math.PI/8;
+  for(var i=0;i<8;i++){
+    var s=-Math.PI/2+i*a;
+    x.beginPath();x.moveTo(R,R);x.arc(R,R,R-6,s,s+a);x.closePath();x.fillStyle=SL[i][2];x.fill();
+    x.strokeStyle="#fff4";x.lineWidth=3;x.stroke();
+    x.save();x.translate(R,R);x.rotate(s+a/2);x.textAlign="right";x.fillStyle="#fff";
+    x.font="800 40px Cairo,Tahoma,sans-serif";x.fillText(SL[i][1],R-40,14);x.restore();
+  }
+}
+draw();
+
+function pickType(){
+  var W=WEIGHTS.filter(function(w){return w[0]!=="FREE"||left()>0}),t=0,r;W.forEach(function(w){t+=w[1]});r=Math.random()*t;
+  for(var i=0;i<W.length;i++){r-=W[i][1];if(r<=0)return W[i][0]}return "LUCK"
+}
+function codeFor(t){
+  var a=POOL[t],used=[];try{used=JSON.parse(sg("dm_used")||"[]")}catch(e){}
+  var left=a.filter(function(c){return used.indexOf(c)<0});if(!left.length)left=a;
+  return left[Math.floor(Math.random()*left.length)];
+}
+
+$("spin").onclick=function(){
+  if(spinning)return;spinning=true;$("spin").disabled=true;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  var t=pickType(),idx=[];SL.forEach(function(s,i){if(s[0]===t)idx.push(i)});
+  var i=idx[Math.floor(Math.random()*idx.length)];
+  rot+=360*6+((360-(i+0.5)*45-(rot%360))%360+360)%360+(Math.random()*24-12);
+  $("wheel").style.transform="rotate("+rot+"deg)";
+  setTimeout(function(){
+    var r={type:t,code:t==="LUCK"?"":codeFor(t)};
+    if(r.code){var u=[];try{u=JSON.parse(sg("dm_used")||"[]")}catch(e){}u.push(r.code);ss("dm_used",JSON.stringify(u))}
+    if(r.type==="FREE")ss("dm_free",String((+sg("dm_free")||0)+1));ss("dm_"+user.ph,JSON.stringify(r));updBar();
+    showResult(r,false);
+  },6300);
+};
+
+function label(t){
+  if(t==="FREE")return "سيستم Zodiac CRM مجاني";
+  return t==="D30"?"خصم 30% على سيستمك":t==="D25"?"خصم 25% على سيستمك":"خصم 20% على سيستمك";
+}
+function showResult(r,again){
+  var b=$("res");$("spin").style.display="none";b.style.display="block";
+  if(r.type==="LUCK"){
+    b.innerHTML='<h2>حظ أوفر المرة دي 😅</h2><p class="lead">بس لسه عندك استشارة مجانية لبيزنسك نحدد فيها السيستم المناسب ليك.</p>'+
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+wa("حظ أوفر","")+'">كلمنا على واتساب 💬</a>';
+    return;
+  }
+  document.body.classList.add("win");
+  b.innerHTML='<h2 class="pop">'+(again?"سبق وكسبت: ":"🎉 ألف مبروك يا "+user.name.split(" ")[0]+"! كسبت ")+label(r.type)+'</h2>'+(again?'':'<p class="lead pop">'+(r.type==="FREE"?"الحظ كان معاك النهارده يا بطل.. ده يوم مش بيتكرر! 🔥":"فرحتنا بيك كبيرة، وهديتك مستنياك! ✨")+'</p>')+
+    '<p class="lead">ده كودك.. ابعته لنا على واتساب علشان تستلم مكافأتك:</p>'+
+    '<div class="code" id="cd">'+r.code+'</div>'+
+    '<a class="btn wa" target="_blank" rel="noopener" href="'+wa(label(r.type),r.code)+'">استلم مكافأتك على واتساب 💬</a>'+
+    (r.type==="FREE"?'<p class="small">شرط استلام السيستم المجاني: بعد ما نخلّصه تعمل فيديو قصير بتقول فيه رأيك والمشكلة اللي السيستم حلها ليك. 🎥</p>':'<p class="small">الكود ده قسيمة خصم تتطبق لو اشتريت سيستم معانا.</p>');
+  if(!again)celebrate(r.type);
+}
+function wa(prize,code){
+  var m="أهلاً Zodiac 👋\nأنا "+user.name+"\nكسبت: "+prize+(code?"\nالكود: "+code:"")+
+    "\nالبيزنس: "+user.biz+"\nعدد الأجهزة: "+user.dev+"\nالسيستم المطلوب: "+user.sys+"\nأكبر مشكلة عندي: "+user.prob+"\nرقمي: "+user.ph;
+  return "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(m);
+}
+
+var AC=null,P=[],run=false;
+function sound(big){
+  if(!AC)return;try{AC.resume();
+  var N=big?[523,659,784,1047,1319,1568]:[523,659,784,1047];
+  N.forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.13;
+    o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.55)});
+  var t2=AC.currentTime+N.length*.13;[523,659,784,1047].forEach(function(f){var o=AC.createOscillator(),g=AC.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t2);g.gain.exponentialRampToValueAtTime(.18,t2+.03);g.gain.exponentialRampToValueAtTime(.0001,t2+1.3);
+    o.connect(g);g.connect(AC.destination);o.start(t2);o.stop(t2+1.4)});
+  }catch(e){}
+}
+function burst(x,y,n,dir){
+  var cols=["#f5c04a","#ff8a3d","#25d366","#4da3ff","#e0482f","#fff","#ff5fa2"];
+  for(var i=0;i<n;i++)P.push({x:x,y:y,vx:(Math.random()-.5)*18+(dir||0)*8,vy:Math.random()*-17-3,s:Math.random()*8+4,c:cols[i%7],r:Math.random()*6,l:0});
+  if(!run){run=true;var c=$("fx"),x2=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+    (function t(){x2.clearRect(0,0,c.width,c.height);
+      P=P.filter(function(q){return q.y<c.height+30&&q.l<260});
+      P.forEach(function(q){q.l++;q.x+=q.vx;q.y+=q.vy;q.vy+=.35;q.vx*=.99;q.r+=.2;x2.save();x2.translate(q.x,q.y);x2.rotate(q.r);x2.fillStyle=q.c;x2.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);x2.restore()});
+      if(P.length)requestAnimationFrame(t);else{run=false;x2.clearRect(0,0,c.width,c.height)}})();}
+}
+function rain(n){
+  var E=["🎈","🎉","✨","🎁","🥳","💛","🎊"];
+  for(var i=0;i<n;i++)(function(i){setTimeout(function(){var d=document.createElement("div");d.className="em";d.textContent=E[i%7];
+    d.style.left=Math.random()*95+"vw";d.style.animationDuration=(3.5+Math.random()*3)+"s";document.body.appendChild(d);
+    setTimeout(function(){d.remove()},7000)},i*140)})(i);
+}
+function celebrate(t){
+  var big=t==="FREE";
+  sound(big);try{navigator.vibrate&&navigator.vibrate(big?[80,40,80,40,250]:[60,30,140])}catch(e){}
+  document.body.classList.add("shake");setTimeout(function(){document.body.classList.remove("shake")},700);
+  burst(innerWidth/2,innerHeight*.4,big?200:130);
+  setTimeout(function(){burst(0,innerHeight*.75,90,1)},350);
+  setTimeout(function(){burst(innerWidth,innerHeight*.75,90,-1)},600);
+  if(big){setTimeout(function(){burst(innerWidth/2,innerHeight*.3,160)},1100);setTimeout(function(){burst(innerWidth*.25,innerHeight*.5,100,1)},1600);setTimeout(function(){burst(innerWidth*.75,innerHeight*.5,100,-1)},1900)}
+  rain(big?40:24);
+}
+function left(){return Math.max(0,FREE_LEFT-(+sg("dm_free")||0))}
+function updBar(){var l=left(),b=$("bar");b.className="bar"+(l<=0?" out":"");b.textContent=l>=1?"🔥 باقي "+l+(l===1?" سيستم مجاني فقط":" سيستمز مجانية فقط"):"خلصت الجوايز الكبيرة 🏁 لسه الخصومات متاحة"}
+var END=new Date("2026-12-08T23:59:59+02:00").getTime();
+function tick(){var d=END-Date.now(),e=$("cdn");if(d<=0){e.textContent="⏳ العرض انتهى";return}var h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4),s=Math.floor(d%6e4/1e3);e.textContent="⏳ العرض ينتهي 8/12 — باقي "+h+" ساعة و "+m+" دقيقة و "+s+" ثانية"}
+tick();setInterval(tick,1000);updBar();
+// confetti
+function boom(){
+  var c=$("fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  var cols=["#f5c04a","#ff8a3d","#25d366","#4da3ff","#e0482f","#fff"],p=[];
+  for(var i=0;i<160;i++)p.push({x:c.width/2,y:c.height/2,vx:(Math.random()-.5)*16,vy:Math.random()*-16-3,s:Math.random()*8+4,c:cols[i%6],r:Math.random()*6});
+  var f=0;(function t(){x.clearRect(0,0,c.width,c.height);
+    p.forEach(function(q){q.x+=q.vx;q.y+=q.vy;q.vy+=.35;q.r+=.2;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);x.restore()});
+    if(++f<200)requestAnimationFrame(t);else x.clearRect(0,0,c.width,c.height)})();
+}
+</script>
+</body>
+</html>
